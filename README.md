@@ -81,7 +81,7 @@ Instead of storing multi-megabyte phase-indexed pattern lookup tables (`eval.ege
 
 Aurel is a clean-room MIT implementation shaped by open experiments shared across the Othello and tiny-physics community:
 - `Nyanyan` (Takuto Yamana, [`Nyanyan/Egaroucid`](https://github.com/Nyanyan/Egaroucid)): open-sourcing the world-champion Egaroucid Othello engine.
-- `@cirnosad` (Koro): kicking off the tiny-physics challenge and warning off pure self-play.
+- `@cirnosad` (Koro, [`evaccorp`](https://github.com/evaccorp)): kicking off the tiny-physics challenge and warning off pure self-play.
 - `@Elitedes5` (Delise): boundary-only wave math and weight pruning.
 - `@fabrisiq`: tiny pair layers and equation extraction.
 - `@Revedelune9`: sub-KB Othello engines and direct weight math.
