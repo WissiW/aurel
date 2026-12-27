@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aurel v1.0 vs Egaroucid L20 - The tiny one won</title>
+<style>
+  :root {
+    --paper: #F6F3EC;
+    --ink: #161513;
+    --ink-2: #36332E;
+    --muted: #555049;
+    --rule: #D6CFC1;
+    --ega: #164D39;
+    --ega-soft: #C9DFD5;
+    --aurel: #D1481F;
+    --track: #E5DFD2;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1600px;
+    height: 820px;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    width: 1600px;
+    height: 820px;
+    padding: 40px 64px 36px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: 584px minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: center;
+  }
+
+  /* Left editorial column matched cleanly to the 640px giant square */
+  .left {
+    height: 640px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0;
+  }
+
+  .kicker {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--aurel);
+    margin-top: -3px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 68px;
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .sub {
+    margin: 14px 0 0 0;
+    font-size: 18.5px;
+    line-height: 1.38;
+    color: var(--ink-2);
+    max-width: 560px;
+  }
+
+  /* Compact "How it is built" block */
+  .how-block {
+    padding-top: 18px;
+    border-top: 1.5px solid var(--rule);
+  }
+
+  .how-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .how-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .how-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 8px;
+    align-items: baseline;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  .how-num {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--aurel);
+  }
+
+  .how-item strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Score block at lower-left */
+  .score-block {
+    padding-top: 18px;
+    border-top: 1.5px solid var(--rule);
+  }
+
+  .score-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .score-head .s-aurel {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--aurel);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-head .s-ega {
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ega);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-wrap {
+    position: relative;
+    padding-top: 26px;
+    padding-bottom: 6px;
+  }
+
+  .axis {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .axis span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+  }
+
+  .axis .a0 { left: 0%; transform: none; }
+  .axis .a50 { left: 50%; color: var(--ink); font-weight: 600; }
+  .axis .a100 { left: 100%; transform: translateX(-100%); }
+
+  .split-bar {
+    position: relative;
+    height: 32px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    background: var(--track);
+  }
+
+  .seg-aurel {
+    width: 51.20%;
+    height: 100%;
+    background: var(--aurel);
+  }
+
+  .seg-ega {
+    width: 48.80%;
+    height: 100%;
+    background: var(--ega);
+  }
+
+  .mid-tick {
+    position: absolute;
+    left: 50%;
+    top: 21px;
+    bottom: 1px;
+    width: 2.5px;
+    background: var(--paper);
+    transform: translateX(-50%);
+    z-index: 3;
+  }
+
+  .mid-tick::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: var(--ink);
+    transform: translateX(-50%);
+  }
+
+  .score-cap {
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-cap .muted {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 13.5px;
+    margin-top: 3px;
+    display: block;
+  }
+
+  /* Right focal visual: 640x640 Egaroucid square vs exact-area 14.77x14.77 Aurel square */
+  .right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  /* Footer */
+  .foot {
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .foot-left { max-width: 1280px; }
+
+  .sig {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="main">
+    <div class="left">
+      <div>
+        <div class="kicker">Aurel v1.0 vs Egaroucid L20</div>
+        <h1>The tiny<br>one won.</h1>
+        <p class="sub">
+          Two Othello AIs played 2,000 games. Each square on the right is the exact size of what it learned, drawn to byte scale.
+        </p>
+      </div>
+
+      <div class="how-block">
+        <div class="how-title">No standard neural net. No lookup tables.</div>
+        <div class="how-list">
+          <div class="how-item">
+            <span class="how-num">01</span>
+            <span><strong>Board-line math (19 KiB):</strong> linear wave rules along the 8 board directions, reused across every rotation and colour.</span>
+          </div>
+          <div class="how-item">
+            <span class="how-num">02</span>
+            <span><strong>GPU look-ahead:</strong> evaluates ~52,000 candidate futures in 35 ms on an RTX 5080.</span>
+          </div>
+          <div class="how-item">
+            <span class="how-num">03</span>
+            <span><strong>Exact endgame:</strong> solves up to the last 22 empty squares mathematically.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-block">
+        <div class="score-head">
+          <span class="s-aurel">Aurel v1.0 &middot; 51.20%</span>
+          <span class="s-ega">Egaroucid L20 &middot; 48.80%</span>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="axis">
+            <span class="a0">0%</span>
+            <span class="a50">50% parity</span>
+            <span class="a100">100%</span>
+          </div>
+          <div class="split-bar">
+            <div class="seg-aurel"></div>
+            <div class="seg-ega"></div>
+          </div>
+          <div class="mid-tick"></div>
+        </div>
+
+        <div class="score-cap">
+          1,024 points to 976 across 2,000 unseen games (35 ms/move, no book).
+          <span class="muted">962 wins &middot; 124 draws &middot; 914 losses &middot; 95% paired CI [50.05%, 52.35%]</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <!-- Exact byte-area scale:
+           Egaroucid eval.egev2 = 36,547,114 B -> 640 x 640 px = 409,600 px^2
+           Aurel aurel.q8       =     19,452 B -> 14.77 x 14.77 px = 218.0 px^2 (exact 1 : 1,878.836 area ratio) -->
+      <svg width="860" height="640" viewBox="0 0 860 640" aria-label="Exact area scale squares: Aurel 19.00 KiB vs Egaroucid L20 34.85 MiB">
+        <!-- Giant 640 x 640 dark green Egaroucid square flush with right edge and top/bottom of left column -->
+        <rect x="220" y="0" width="640" height="640" rx="6" fill="#164D39"/>
+        <text x="540" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="38" font-weight="600" fill="#F6F3EC">Egaroucid L20</text>
+        <text x="540" y="336" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="21" fill="#C9DFD5">World-champion open-source Othello engine</text>
+        <text x="540" y="374" text-anchor="middle" font-family="Cascadia Mono, monospace" font-size="19" fill="#E3EFE9">34.85 MiB &middot; 36,547,114 bytes</text>
+        <text x="540" y="406" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" fill="#A9C9BA">Learned pattern lookup tables</text>
+
+        <!-- Lone 14.77 x 14.77 px bright orange Aurel square floating cleanly with generous clearance -->
+        <rect x="82.6" y="312.6" width="14.77" height="14.77" fill="#D1481F"/>
+
+        <!-- Crisp pointer line up from the tiny square to its unmistakable label -->
+        <line x1="90" y1="306" x2="90" y2="234" stroke="#D1481F" stroke-width="1.75"/>
+        <text x="90" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#D1481F">Aurel v1.0</text>
+        <text x="90" y="218" text-anchor="middle" font-family="Cascadia Mono, monospace" font-size="17" font-weight="600" fill="#161513">19.00 KiB</text>
+        <text x="90" y="364" text-anchor="middle" font-family="Cascadia Mono, monospace" font-size="14" fill="#555049">19,452 bytes</text>
+        <text x="90" y="386" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14.5" font-weight="600" fill="#D1481F">1,879&times; smaller</text>
+      </svg>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-left">
+      35 ms per move each, 1,000 fresh openings played both sides, no opening book. Equal clock is not equal hardware: Aurel ran GPU search on an RTX 5080 plus an exact endgame solver; Egaroucid L20 ran 35 ms search on 16 Ryzen 7 9800X3D threads. Sizes compare learned evaluation weights only.
+    </div>
+    <div class="sig">wiss builds</div>
+  </footer>
+</div>
+</body>
+</html>

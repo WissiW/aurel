@@ -1,0 +1,31 @@
+{
+  "name": "Aurel v1.0",
+  "frozen_utc": "2026-12-27T10:01:24.784099+00:00",
+  "weights_file": "weights/aurel.q8",
+  "q8_bytes": 19452,
+  "q8_kib": 19.0,
+  "q8_sha256": "a4c566ff5e87becccba6cb5a5d852366d7f3c92b87c614cd58f4ff2b1c272527",
+  "cli_flags": "--loops 4 --threads 16 --batch 336 --time-ms 35 --exact-empties 22 --mpc --host-mcts --wave-mode snap168",
+  "opponent_cmd": "Egaroucid -gtp -quiet -nobook -t 16 -movetime 35",
+  "sealed_2000g": {
+    "openings_seed": 20261228,
+    "openings": 1000,
+    "games": 2000,
+    "wins": 962,
+    "draws": 124,
+    "losses": 914,
+    "score_pct": 51.2,
+    "paired_ci95_pct": [50.051, 52.349],
+    "aurel_moves_within_35ms": "51233 / 51234 (99.998%)"
+  },
+  "solver_off_200g": {
+    "cli_flags": "--loops 4 --threads 16 --batch 336 --time-ms 35 --exact-empties 0 --no-mpc --host-mcts --wave-mode snap168",
+    "games": 200,
+    "wins": 91,
+    "draws": 22,
+    "losses": 87,
+    "score_pct": 51.0,
+    "paired_ci95_pct": [47.892, 54.108],
+    "aurel_moves_within_35ms": "5043 / 5043 (100.0%)"
+  }
+}

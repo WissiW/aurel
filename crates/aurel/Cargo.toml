@@ -1,0 +1,16 @@
+[package]
+name = "aurel"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "aurel"
+path = "src/main.rs"
+
+[features]
+default = ["cuda"]
+cuda = []
+
+[dependencies]
+othello = { package = "othello-core", path = "../othello" }

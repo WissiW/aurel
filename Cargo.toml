@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/othello", "crates/aurel"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.dev]
+opt-level = 1
+
+[profile.test]
+opt-level = 3

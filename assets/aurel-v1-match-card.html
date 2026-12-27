@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aurel v1.0 vs 16-Thread Egaroucid - Sealed 2,000-Game Result and Weight Size</title>
+<style>
+  :root {
+    --paper: #F5F1E8;
+    --surface: #FAF7F1;
+    --surface-sub: #EDE7DA;
+    --ink: #171614;
+    --ink-2: #3F3C37;
+    --muted: #5C574F;
+    --rule: #D6CEC0;
+    --rule-strong: #B8AE9C;
+    --accent: #B8441E;
+    --accent-soft: #F2DFD6;
+    --opp: #757068;
+    --opp-fill: #E3DDD0;
+    --serif: Cambria, "Times New Roman", serif;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1280px;
+    height: 940px;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    width: 1280px;
+    height: 940px;
+    padding: 36px 48px 36px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 18px;
+    border-bottom: 1.5px solid var(--ink);
+    gap: 24px;
+  }
+
+  .title-block {
+    min-width: 0;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 29px;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .title-block .sub {
+    margin: 7px 0 0 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .headline-pair {
+    display: flex;
+    gap: 28px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .stat-kpi {
+    text-align: right;
+  }
+
+  .stat-kpi .val {
+    font-family: var(--sans);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--accent);
+  }
+
+  .stat-kpi.neutral .val {
+    color: var(--ink);
+  }
+
+  .stat-kpi .lbl {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+    gap: 16px;
+  }
+
+  .sec-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sec-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Panel 1: Full 0-100% Score Bars */
+  .score-grid {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr) 248px;
+    row-gap: 12px;
+    column-gap: 20px;
+    align-items: center;
+  }
+
+  .score-grid > * {
+    min-width: 0;
+  }
+
+  .axis-row {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    position: relative;
+    height: 18px;
+  }
+
+  .axis-row span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .axis-row .a0 { left: 0%; transform: none; }
+  .axis-row .a25 { left: 25%; }
+  .axis-row .a50 { left: 50%; color: var(--ink); font-weight: 600; }
+  .axis-row .a75 { left: 75%; }
+  .axis-row .a100 { left: 100%; transform: translateX(-100%); }
+
+  .eng-name {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .dot-tag {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .dot-tag.aurel { background: var(--accent); }
+  .dot-tag.ega { background: var(--opp); }
+
+  .eng-text {
+    min-width: 0;
+  }
+
+  .eng-text .nm {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .eng-text .sub-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .bar-track {
+    position: relative;
+    height: 30px;
+    background: var(--surface-sub);
+    border-radius: 5px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px 0 0 5px;
+  }
+
+  .bar-fill.aurel { background: var(--accent); }
+  .bar-fill.ega { background: var(--opp); }
+
+  .tick-minor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.34);
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+
+  .tick-50 {
+    position: absolute;
+    left: 50%;
+    top: -6px;
+    bottom: -6px;
+    width: 1.5px;
+    background: var(--ink);
+    transform: translateX(-50%);
+    z-index: 3;
+  }
+
+  .bar-meta {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .bar-meta .pct {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .bar-meta.aurel .pct {
+    color: var(--accent);
+  }
+
+  .bar-meta .wdl {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Zoomed 48% to 54% CI band so clearing 50.0% is unmistakable */
+  .zoom-row {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr) 248px;
+    column-gap: 20px;
+    align-items: center;
+  }
+
+  .zoom-row > * { min-width: 0; }
+
+  .zoom-label {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+
+  .zoom-label span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .zoom-track-wrap {
+    position: relative;
+    padding-top: 22px;
+    padding-bottom: 4px;
+  }
+
+  .zoom-axis {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .zoom-axis span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .zoom-axis .z48 { left: 0%; transform: none; }
+  .zoom-axis .z50 { left: 33.333%; color: var(--ink); font-weight: 600; }
+  .zoom-axis .z52 { left: 66.667%; }
+  .zoom-axis .z54 { left: 100%; transform: translateX(-100%); }
+
+  .zoom-track {
+    position: relative;
+    height: 22px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+
+  .zoom-parity {
+    position: absolute;
+    left: 33.333%;
+    top: -2px;
+    bottom: -2px;
+    width: 1.5px;
+    background: var(--ink);
+    transform: translateX(-50%);
+  }
+
+  .zoom-tick-minor {
+    position: absolute;
+    left: 66.667%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(23, 22, 20, 0.16);
+    transform: translateX(-50%);
+  }
+
+  /* Scale: 48%..54% => span 6%. 50.051% -> (2.051/6)=34.183%; 52.349% -> (4.349/6)=72.483%; width=38.300%; 51.20% -> (3.20/6)=53.333% */
+  .zoom-ci {
+    position: absolute;
+    left: 34.183%;
+    width: 38.300%;
+    top: 50%;
+    height: 10px;
+    transform: translateY(-50%);
+    background: var(--accent-soft);
+    border-left: 2px solid var(--accent);
+    border-right: 2px solid var(--accent);
+  }
+
+  .zoom-ci::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: var(--accent);
+    transform: translateY(-50%);
+  }
+
+  .zoom-pt {
+    position: absolute;
+    left: 53.333%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+    transform: translate(-50%, -50%);
+  }
+
+  .zoom-meta {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .zoom-meta span {
+    display: block;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* 4 sealed slices strip aligned to exact 208px label track */
+  .slices-row {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: center;
+  }
+
+  .slices-label {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .slices-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .slice-chip {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 7px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slice-chip .sn {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .slice-chip .sv {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .slice-chip.win .sv {
+    color: var(--accent);
+  }
+
+  /* Panel 2: True-Scale Weight File Comparison */
+  .size-layout {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: stretch;
+  }
+
+  .area-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .area-callout {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 6px;
+    white-space: nowrap;
+  }
+
+  .area-callout .sub-c {
+    font-family: var(--sans);
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .area-svg-box {
+    display: block;
+  }
+
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 18px;
+    min-width: 0;
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spec-table th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 0 0 9px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .spec-table th.num, .spec-table td.num {
+    text-align: right;
+    padding-left: 16px;
+  }
+
+  .spec-table td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+    color: var(--ink);
+    vertical-align: middle;
+  }
+
+  .spec-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .name-cell {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+  }
+
+  .name-cell .dot-tag {
+    margin-top: 0;
+  }
+
+  .spec-table .mono {
+    font-family: var(--mono);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .spec-table .aurel-row .name-cell {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .spec-table .aurel-row .mono {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .spec-table .arch {
+    font-size: 13px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .meta-item {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 10px 14px;
+  }
+
+  .meta-item .mk {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .meta-item .mv {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Footer */
+  .foot {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule-strong);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+    gap: 24px;
+  }
+
+  .foot-left {
+    max-width: 1020px;
+  }
+
+  .sig {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="top">
+    <div class="title-block">
+      <h1>Aurel v1.0 beats 16-thread Egaroucid L20 in 2,000 unseen Othello games</h1>
+      <p class="sub">1,000 canonical 8-ply opening pairs, colours reversed, 35 ms per move each, no opening book</p>
+    </div>
+    <div class="headline-pair">
+      <div class="stat-kpi">
+        <div class="val">51.20%</div>
+        <div class="lbl">match score · 95% CI [50.05%, 52.35%]</div>
+      </div>
+      <div class="stat-kpi neutral">
+        <div class="val">19.00 KiB</div>
+        <div class="lbl">1,879&times; smaller weights</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="sec-head">
+      <div class="sec-title">Sealed 2,000-game match score (full 0% to 100% scale)</div>
+      <div class="sec-note">50% parity = 1,000 / 2,000 pts · Aurel 1,024 pts (+48 net wins)</div>
+    </div>
+
+    <div class="score-grid">
+      <div></div>
+      <div class="axis-row">
+        <span class="a0">0%</span>
+        <span class="a25">25%</span>
+        <span class="a50">50% parity</span>
+        <span class="a75">75%</span>
+        <span class="a100">100%</span>
+      </div>
+      <div></div>
+
+      <div class="eng-name">
+        <span class="dot-tag aurel"></span>
+        <div class="eng-text">
+          <div class="nm">Aurel v1.0</div>
+          <div class="sub-meta">RTX 5080 GPU + exact solver (&le; 22e)</div>
+        </div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill aurel" style="width: 51.20%;"></div>
+        <div class="tick-minor" style="left: 25%;"></div>
+        <div class="tick-minor" style="left: 75%;"></div>
+        <div class="tick-50"></div>
+      </div>
+      <div class="bar-meta aurel">
+        <span class="pct">51.20%</span>
+        <span class="wdl">962W &middot; 124D &middot; 914L (1,024 pts)</span>
+      </div>
+
+      <div class="eng-name">
+        <span class="dot-tag ega"></span>
+        <div class="eng-text">
+          <div class="nm">Egaroucid L20 (16T)</div>
+          <div class="sub-meta">Ryzen 7 9800X3D &middot; 35 ms search</div>
+        </div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill ega" style="width: 48.80%;"></div>
+        <div class="tick-minor" style="left: 25%;"></div>
+        <div class="tick-minor" style="left: 75%;"></div>
+        <div class="tick-50"></div>
+      </div>
+      <div class="bar-meta">
+        <span class="pct">48.80%</span>
+        <span class="wdl">914W &middot; 124D &middot; 962L (976 pts)</span>
+      </div>
+    </div>
+
+    <div class="zoom-row">
+      <div class="zoom-label">
+        Paired 95% CI detail
+        <span>Zoomed 48% to 54% around parity</span>
+      </div>
+      <div class="zoom-track-wrap">
+        <div class="zoom-axis">
+          <span class="z48">48%</span>
+          <span class="z50">50% parity</span>
+          <span class="z52">52%</span>
+          <span class="z54">54%</span>
+        </div>
+        <div class="zoom-track">
+          <div class="zoom-parity"></div>
+          <div class="zoom-tick-minor"></div>
+          <div class="zoom-ci"></div>
+          <div class="zoom-pt"></div>
+        </div>
+      </div>
+      <div class="zoom-meta">
+        [50.051%, 52.349%]
+        <span>Lower bound clears 50.0%</span>
+      </div>
+    </div>
+
+    <div class="slices-row">
+      <div class="slices-label">Four sealed slices</div>
+      <div class="slices-grid">
+        <div class="slice-chip win"><span class="sn">Slice 1 (498g)</span><span class="sv">52.11%</span></div>
+        <div class="slice-chip win"><span class="sn">Slice 2 (502g)</span><span class="sv">51.69%</span></div>
+        <div class="slice-chip"><span class="sn">Slice 3 (500g)</span><span class="sv">49.60%</span></div>
+        <div class="slice-chip win"><span class="sn">Slice 4 (500g)</span><span class="sv">51.40%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="sec-head">
+      <div class="sec-title">True-scale evaluation weight file comparison (weights only, no engine binaries or book)</div>
+      <div class="sec-note">Exact byte ratio = 36,547,114 B / 19,452 B = 1,878.8&times; (99.95% smaller)</div>
+    </div>
+
+    <div class="size-layout">
+      <div class="area-col">
+        <div class="area-callout">
+          <span>aurel.q8 (19.00 KiB)</span>
+          <span class="sub-c">&middot; inner square drawn to exact byte scale</span>
+        </div>
+        <!-- Exact mathematical area scale: 220x220 = 48,400 px^2 for eval.egev2 (36,547,114 B); 5.08x5.08 = 25.76 px^2 for aurel.q8 (19,452 B) -->
+        <svg class="area-svg-box" width="300" height="236" viewBox="0 0 300 236" aria-label="True byte-area comparison of weight files">
+          <line x1="17.29" y1="0" x2="17.29" y2="14" stroke="#B8441E" stroke-width="1.5"/>
+          <rect x="0.75" y="14" width="220" height="220" rx="3" fill="#E3DDD0" stroke="#757068" stroke-width="1.25"/>
+          <rect x="14.75" y="28" width="5.08" height="5.08" fill="#B8441E"/>
+          <line x1="17.29" y1="14" x2="17.29" y2="26" stroke="#B8441E" stroke-width="1.25" stroke-dasharray="2 2"/>
+          <text x="110.75" y="118" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#3F3C37">Egaroucid eval.egev2</text>
+          <text x="110.75" y="138" text-anchor="middle" font-family="Cascadia Mono, monospace" font-size="12.5" fill="#5C574F">34.85 MiB (36,547,114 B)</text>
+          <text x="234" y="116" font-family="Segoe UI, sans-serif" font-size="22" font-weight="600" fill="#B8441E">1,879&times;</text>
+          <text x="234" y="136" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#5C574F">smaller</text>
+        </svg>
+      </div>
+
+      <div class="right-col">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Weight file</th>
+              <th class="num">Exact size</th>
+              <th class="num">Reduction</th>
+              <th class="num">Architecture</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="aurel-row">
+              <td><div class="name-cell"><span class="dot-tag aurel"></span>Aurel v1.0 (aurel.q8)</div></td>
+              <td class="num mono">19,452 B (19.00 KiB)</td>
+              <td class="num mono">-99.95%</td>
+              <td class="num arch">INT8 linear PDE · 0 MLPs · 0 tables</td>
+            </tr>
+            <tr>
+              <td><div class="name-cell"><span class="dot-tag ega"></span>Egaroucid L20 (eval.egev2)</div></td>
+              <td class="num mono">36,547,114 B (34.85 MiB)</td>
+              <td class="num mono">Baseline</td>
+              <td class="num arch">Pattern evaluation table weights</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="meta-strip">
+          <div class="meta-item">
+            <div class="mk">Aurel clock (2,000g)</div>
+            <div class="mv">51,233 / 51,234 &le; 35 ms</div>
+          </div>
+          <div class="meta-item">
+            <div class="mk">Solver-off (--exact-empties 0)</div>
+            <div class="mv">51.00% (91W&middot;22D&middot;87L, 200g)</div>
+          </div>
+          <div class="meta-item">
+            <div class="mk">Pre-match SHA-256 &amp; rate</div>
+            <div class="mv">a4c566ff... &middot; ~52k visits/mv</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-left">
+      Hardware and timing disclosure: Equal clock (35 ms/move) does not mean equal hardware. Aurel v1.0 ran GPU search on an NVIDIA RTX 5080 (sm_120 Tensor-Core kernel) plus an exact endgame solver; Egaroucid ran 35 ms iterative deepening on 16 CPU threads (Ryzen 7 9800X3D) without an opening book. One Aurel move hit 39.10 ms during a Slice 4 OS spike.
+    </div>
+    <div class="sig">wiss builds</div>
+  </footer>
+</div>
+</body>
+</html>
