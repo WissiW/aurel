@@ -93,6 +93,8 @@ Aurel is a clean-room MIT implementation shaped by open experiments shared acros
 - `@kayh_online` and `@BoopysnekY`: early zero-bulk physics Othello replications.
 - `@cMinh08907988`: in-cache GPU kernel benchmarks and open credit note.
 
+Thanks also to [Hermes Agent](https://github.com/NousResearch/hermes-agent).
+
 *If you are credited here and prefer a different handle, link, or removal, open an issue on this repository.*
 
 ## License
