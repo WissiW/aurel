@@ -30,6 +30,47 @@ class VerifyMatchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 vm.verify_weights_sha256(bad, vm.EXPECTED_Q8_SHA256)
 
+    def test_readme_and_cuda_splitter_invariants(self):
+        import math
+        import re
+        import struct
+
+        repo = Path(__file__).resolve().parent.parent
+        q8 = (repo / "weights" / "aurel.q8").read_bytes()
+        magic, h, r, loops, nrec = struct.unpack("<8s4I", q8[:24])
+        self.assertEqual((magic, h, r, loops, nrec), (b"CRBNQ8v9", 22, 8, 4, 40))
+        pos = 24
+        blocks = 0
+        for _ in range(nrec):
+            length, blk = struct.unpack("<2I", q8[pos : pos + 8])
+            self.assertEqual(blk, math.ceil(length / 32))
+            pos += 8 + blk * 34
+            blocks += blk
+        self.assertEqual(pos, len(q8))
+        self.assertEqual(blocks, 562)
+
+        readme = (repo / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("338", readme)
+        self.assertNotIn("r = 12", readme)
+        self.assertIn("44`-channel", readme)
+        self.assertIn("r = 8", readme)
+        byte_rows = [
+            int(m.replace(",", ""))
+            for m in re.findall(r"\|\s*`([0-9,]+)\s*B`\s*\|", readme)
+        ]
+        self.assertEqual(sum(byte_rows), len(q8))
+
+        ray_cu = (repo / "crates" / "aurel" / "ray.cu").read_text(encoding="utf-8")
+        host_fn = ray_cu.split("host_split_ozaki2", 1)[1].split("}", 1)[0]
+        self.assertIn("host_clamp_fp16_finite", host_fn)
+        self.assertIn("65504", ray_cu)
+
+        tc_cuh = (repo / "crates" / "aurel" / "carbon_tc.cuh").read_text(encoding="utf-8")
+        dev_fn = tc_cuh.split("tc_split_ozaki2", 1)[1].split("}", 1)[0]
+        self.assertNotIn("reinterpret_cast", dev_fn)
+        self.assertIn("memcpy", dev_fn)
+        self.assertIn("65504", dev_fn)
+
 
 if __name__ == "__main__":
     unittest.main()

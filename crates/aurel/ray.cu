@@ -265,11 +265,21 @@ static uint32_t host_pack_h2_rn(float x0, float x1) {
     return u;
 }
 
+static float host_clamp_fp16_finite(float x) {
+    if (!std::isfinite(x)) return 0.f;
+    return std::fmin(std::fmax(x, -65504.f), 65504.f);
+}
+
 static void host_split_ozaki2(float x0, float x1, uint32_t &hi2, uint32_t &lo2) {
-    __half h0 = __float2half_rn(x0), h1 = __float2half_rn(x1);
+    const float c0 = host_clamp_fp16_finite(x0);
+    const float c1 = host_clamp_fp16_finite(x1);
+    __half h0 = __float2half_rn(c0), h1 = __float2half_rn(c1);
     float f0 = __half2float(h0), f1 = __half2float(h1);
     hi2 = host_pack_h2_rn(f0, f1);
-    lo2 = host_pack_h2_rn((x0 - f0) * 2048.f, (x1 - f1) * 2048.f);
+    lo2 = host_pack_h2_rn(
+        host_clamp_fp16_finite((c0 - f0) * 2048.f),
+        host_clamp_fp16_finite((c1 - f1) * 2048.f)
+    );
 }
 
 static void host_pack_kn_to_tc(const std::vector<float> &W, int K_pad, int N_pad, uint4 *dst) {

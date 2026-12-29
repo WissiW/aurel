@@ -49,11 +49,13 @@ static_assert(sizeof(TcSmem) == 24320, "TcSmem must fit 4 blocks/SM on sm_120");
 #endif
 
 __device__ __forceinline__ void tc_split_ozaki2(float x0, float x1, uint32_t &hi2, uint32_t &lo2) {
-    __half2 h = __floats2half2_rn(x0, x1);
+    const float c0 = fminf(fmaxf(x0, -65504.f), 65504.f);
+    const float c1 = fminf(fmaxf(x1, -65504.f), 65504.f);
+    __half2 h = __floats2half2_rn(c0, c1);
     float2 hf = __half22float2(h);
-    __half2 l = __floats2half2_rn((x0 - hf.x) * 2048.f, (x1 - hf.y) * 2048.f);
-    hi2 = *reinterpret_cast<uint32_t *>(&h);
-    lo2 = *reinterpret_cast<uint32_t *>(&l);
+    __half2 l = __floats2half2_rn((c0 - hf.x) * 2048.f, (c1 - hf.y) * 2048.f);
+    memcpy(&hi2, &h, sizeof(uint32_t));
+    memcpy(&lo2, &l, sizeof(uint32_t));
 }
 
 __device__ __forceinline__ void tc_mma_m16n8k16(

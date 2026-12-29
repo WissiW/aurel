@@ -56,14 +56,14 @@ python scripts/match.py \
 
 ## How Every Byte of `aurel.q8` (`19,452 B = 19.00 KiB`) Is Spent
 
-Instead of storing multi-megabyte phase-indexed pattern lookup tables (`eval.egev2` is `36.5 MB`, `1,879x` larger), Aurel evolves a `338`-channel complex-like wave state `(u, v)` across the 8x8 board for `K = 4` untied damped PDE steps with `D4` symmetry-tied 8-ray Green propagation, zero MLPs, and zero LayerNorm:
+Instead of storing multi-megabyte phase-indexed pattern lookup tables (`eval.egev2` is `36.5 MB`, `1,879x` larger), Aurel evolves a `44`-channel (`H = 22` paired) wave state across the 8x8 board for `K = 4` damped PDE steps with `D4` symmetry-tied 8-ray Green propagation (`r = 8`), zero MLPs, and zero LayerNorm (`40` Q8 tensor records, `562` blocks x `34 B` = `17,344` quantized parameters):
 
 | Component | Representation | Bytes |
 |---|---|---:|
-| Header, step scales, damping `(gamma, omega)`, phase gates | Magic `CRBNQ8v9` + FP16 scalars | `454 B` |
-| Input encoder (`5` tactical bitboard planes -> `338` channels) | INT8 + per-channel scales | `2,366 B` |
-| `K = 4` untied `D4`-symmetric ray-Green PDE operators | Low-rank (`r = 12`) INT8 factors | `16,272 B` |
-| Policy + dual WDL/margin value readout + 1-ply tactical epilogue | INT8 + FP16 readout | `360 B` |
+| File header (`CRBNQ8v9`, `H = 22`, `R = 8`, `K = 4`, `40` records) | Magic + dimensions | `24 B` |
+| Symmetry-aware board, boundary & tactical input encoders (`d_ch = 44`) | Record headers + INT8 blocks (`2 B` FP16 scale + `32 B` codes) | `3,566 B` |
+| `K = 4` `D4`-symmetric ray-Green PDE operators, Jeffreys damping & step scales (`r = 8`) | Record headers + low-rank INT8 blocks | `12,564 B` |
+| Policy + WDL/margin value readout + 1-ply counterfactual bitboard epilogue | Record headers + INT8 readout blocks | `3,298 B` |
 | **Total `weights/aurel.q8`** | **`19.00 KiB` (`19.45 KB` decimal)** | **`19,452 B`** |
 
 ## Selected Ablations on Held-Out 400-Game Unseen Suite (`35 ms/move` vs 16T Egaroucid)
@@ -92,6 +92,7 @@ Aurel is a clean-room MIT implementation shaped by open experiments shared acros
 - `@whyarethis`: bounded spherical memory math.
 - `@kayh_online` and `@BoopysnekY`: early zero-bulk physics Othello replications.
 - `@cMinh08907988`: in-cache GPU kernel benchmarks and open credit note.
+- `@ahrazzle`: post-release documentation and CUDA FP16 splitter review ([#1](https://github.com/WissiW/aurel/issues/1)).
 
 Thanks also to [Hermes Agent](https://github.com/NousResearch/hermes-agent).
 
