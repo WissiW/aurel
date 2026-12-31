@@ -1,8 +1,17 @@
 # Aurel
 
-Aurel is a compact Othello AI whose learned evaluation weights (`weights/aurel.q8`) fit in `19,452 bytes` (`19.00 KiB`). It evaluates positions with 4 steps of an INT8 damped ray-Green differential equation on an 8x8 board (zero MLPs, zero lookup tables), paired with host PUCT search, an `sm_120` Tensor-Core CUDA batch kernel, and an exact endgame solver.
+Aurel is an Othello AI whose learned evaluation weights (`weights/aurel.q8`) fit in `19,452 bytes` (`19.00 KiB`), `1,879x` smaller than classical pattern tables (`34.85 MiB`). Instead of memorizing millions of board patterns, it uses physics as a shortcut: four steps of a damped wave equation along the eight board lines with symmetry built straight into the math, paired with RTX 5080 GPU tree search and an exact endgame solver (`51.20%` across `2,000` unseen `35 ms/move` games against `16`-thread `Egaroucid L20`).
 
 ![Aurel v1.0 vs Egaroucid: 19.00 KiB vs 34.85 MiB learned weights, 51.20% over 2,000 unseen Othello games](assets/aurel-v1-launch-card.png)
+
+## How It Works in Plain English
+
+![How Aurel evaluates a board in 4 wave steps and 64-to-10 symmetry](assets/aurel-wave-steps.gif)
+
+Classical Othello engines need tens of megabytes because they memorize millions of board patterns in a lookup table. Standard neural networks skip that table, yet still spend megabytes relearning basic board geometry from scratch. Aurel shortcuts both:
+
+1. **Wave steps instead of pattern tables:** Think of each stone as dropping a pebble onto the board. In Othello, stones capture along eight straight lines (rows, columns and diagonals). One wave step sends a signal down those straight lines. Running **four steps** lets signals hit other stones and bounce around corners to catch multi-move chain reactions across the board, while damping (like friction in water) settles the ripples into a steady win probability for every empty square.
+2. **Symmetry built into the math:** Fold an 8x8 board in half left-to-right, top-to-bottom and diagonally, and all 64 squares collapse into just **10 unique square groups** (for example, all four corners share one group). Straight lines share one wave rule, diagonals share another and swapping Black and White flips the sign. Because the equation never learns the same geometry twice, all learned weights fit in **19.00 KiB** (`19,452 bytes`), stay inside fast on-chip GPU memory on an RTX 5080 and score over a million positions per second during search.
 
 ## Sealed 2,000-Game Match Result & Hardware Disclosure
 

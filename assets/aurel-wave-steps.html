@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Aurel Evaluates a Board in 4 Wave Steps</title>
+<style>
+  :root {
+    --paper: #F6F3EC;
+    --surface: #FAF7F1;
+    --active-bg: #EFE9DC;
+    --ink: #161513;
+    --ink-2: #36332E;
+    --muted: #5C564E;
+    --rule: #D6CFC1;
+    --grid-line: #CFC7B8;
+    --cell-base: #EFECE4;
+    --ega: #164D39;
+    --ega-mid: #8AB9A6;
+    --ega-soft: #C9DFD5;
+    --ega-faint: #DCE9E2;
+    --aurel: #D1481F;
+    --aurel-soft: #F3DDD4;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1120px;
+    height: 580px;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    width: 1120px;
+    height: 580px;
+    padding: 28px 40px 28px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--rule);
+  }
+
+  .header h1 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .header .tag {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--aurel);
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: 464px minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: stretch;
+    height: 464px;
+  }
+
+  .board-card {
+    width: 464px;
+    height: 464px;
+    background: var(--surface);
+    border: 1.5px solid var(--rule);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  svg#board {
+    width: 440px;
+    height: 440px;
+    display: block;
+  }
+
+  .right-col {
+    height: 464px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-card {
+    position: relative;
+    padding: 12px 16px 15px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .step-card.active {
+    background: var(--active-bg);
+    border-color: var(--aurel);
+  }
+
+  .step-card .left-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: transparent;
+  }
+
+  .step-card.active .left-bar {
+    background: var(--aurel);
+  }
+
+  .step-card .prog-track {
+    position: absolute;
+    left: 4px;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: transparent;
+  }
+
+  .step-card.active .prog-track {
+    background: rgba(22, 77, 57, 0.14);
+  }
+
+  .step-card .prog {
+    height: 100%;
+    width: 0%;
+    background: var(--ega);
+  }
+
+  .step-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+
+  .step-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .step-card.active .step-name {
+    color: var(--aurel);
+  }
+
+  .step-badge {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .step-desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.36;
+    color: var(--ink-2);
+  }
+
+  .sym-strip {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .sym-text {
+    font-size: 13px;
+    line-height: 1.38;
+    color: var(--ink-2);
+  }
+
+  .sym-text strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sym-kpi {
+    flex-shrink: 0;
+    text-align: right;
+    padding-left: 14px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .sym-kpi .num {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ega);
+    line-height: 1.15;
+  }
+
+  .sym-kpi .lbl {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="header">
+    <h1>How Aurel evaluates an Othello board with physics</h1>
+    <span class="tag">4 wave steps &middot; 19.00 KiB weights</span>
+  </div>
+
+  <div class="main">
+    <div class="board-card">
+      <svg id="board" viewBox="0 0 440 440"></svg>
+    </div>
+
+    <div class="right-col">
+      <div class="steps">
+        <div class="step-card" id="sc-1">
+          <div class="left-bar"></div>
+          <div class="step-top">
+            <span class="step-name">Step 1 &middot; Direct rays along capture lines</span>
+            <span class="step-badge">A1 &rarr; Row 1, Col A, Diag</span>
+          </div>
+          <p class="step-desc">Corner stone A1 sends a wave down its row, column and diagonal. Off-line squares like G5 and C5 still get zero signal.</p>
+          <div class="prog-track"><div class="prog" id="pr-1"></div></div>
+        </div>
+
+        <div class="step-card" id="sc-2">
+          <div class="left-bar"></div>
+          <div class="step-top">
+            <span class="step-name">Step 2 &middot; First bounce turns corners</span>
+            <span class="step-badge">G1 &rarr; Col G &rarr; G5</span>
+          </div>
+          <p class="step-desc">Stone G1 relays that wave straight down Column G, turning a 90&deg; corner so off-line stone G5 now feels corner A1.</p>
+          <div class="prog-track"><div class="prog" id="pr-2"></div></div>
+        </div>
+
+        <div class="step-card" id="sc-3">
+          <div class="left-bar"></div>
+          <div class="step-top">
+            <span class="step-name">Step 3 &middot; Chain reactions cross the board</span>
+            <span class="step-badge">G5 &rarr; Row 5 &rarr; C5</span>
+          </div>
+          <p class="step-desc">Stone G5 bounces the wave across Row 5 to empty move C5, linking multi-move capture chains across the grid.</p>
+          <div class="prog-track"><div class="prog" id="pr-3"></div></div>
+        </div>
+
+        <div class="step-card" id="sc-4">
+          <div class="left-bar"></div>
+          <div class="step-top">
+            <span class="step-name">Step 4 &middot; Damping settles win probabilities</span>
+            <span class="step-badge">Win % per square</span>
+          </div>
+          <p class="step-desc">Friction calms all bouncing waves into a steady win probability for each empty move (72% at B1 vs 51% at H8).</p>
+          <div class="prog-track"><div class="prog" id="pr-4"></div></div>
+        </div>
+      </div>
+
+      <div class="sym-strip">
+        <div class="sym-text">
+          <strong>Symmetry shortcut:</strong> folding the 8&times;8 board 3 ways collapses 64 squares into <strong>10 unique groups</strong>, and 8 directions share <strong>2 ray rules</strong>.
+        </div>
+        <div class="sym-kpi">
+          <div class="num">1,879&times;</div>
+          <div class="lbl">smaller than 34.85 MiB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("board");
+
+  function el(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+
+  function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+  function smoothstep(a, b, x) {
+    var u = clamp((x - a) / (b - a), 0, 1);
+    return u * u * (3 - 2 * u);
+  }
+  function mixHex(h1, h2, t) {
+    t = clamp(t, 0, 1);
+    var r1 = parseInt(h1.slice(1,3), 16), g1 = parseInt(h1.slice(3,5), 16), b1 = parseInt(h1.slice(5,7), 16);
+    var r2 = parseInt(h2.slice(1,3), 16), g2 = parseInt(h2.slice(3,5), 16), b2 = parseInt(h2.slice(5,7), 16);
+    var r = Math.round(r1 + (r2 - r1) * t);
+    var g = Math.round(g1 + (g2 - g1) * t);
+    var b = Math.round(b1 + (b2 - b1) * t);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  var originX = 32, originY = 30, cell = 49;
+  function cx(c) { return originX + c * cell + cell / 2; }
+  function cy(r) { return originY + r * cell + cell / 2; }
+
+  var cols = ["A","B","C","D","E","F","G","H"];
+  for (var i = 0; i < 8; i++) {
+    var tc = el("text", {
+      x: cx(i), y: 19,
+      "text-anchor": "middle", "font-family": "Cascadia Mono, Consolas, monospace",
+      "font-size": "11.5", "font-weight": "600", fill: "#5C564E"
+    });
+    tc.textContent = cols[i];
+    svg.appendChild(tc);
+
+    var tr = el("text", {
+      x: 15, y: cy(i) + 4,
+      "text-anchor": "middle", "font-family": "Cascadia Mono, Consolas, monospace",
+      "font-size": "11.5", "font-weight": "600", fill: "#5C564E"
+    });
+    tr.textContent = String(i + 1);
+    svg.appendChild(tr);
+  }
+
+  var cellRects = [];
+  for (var r = 0; r < 8; r++) {
+    cellRects[r] = [];
+    for (var c = 0; c < 8; c++) {
+      var rect = el("rect", {
+        x: originX + c * cell,
+        y: originY + r * cell,
+        width: cell,
+        height: cell,
+        fill: "#EFECE4",
+        stroke: "#CFC7B8",
+        "stroke-width": "1"
+      });
+      svg.appendChild(rect);
+      cellRects[r][c] = rect;
+    }
+  }
+
+  svg.appendChild(el("rect", {
+    x: originX, y: originY, width: cell * 8, height: cell * 8,
+    fill: "none", stroke: "#B8AE9C", "stroke-width": "1.5"
+  }));
+
+  var dynLayer = el("g", {});
+  svg.appendChild(dynLayer);
+
+  var BEAT = 2.4; // 9.6s total loop
+
+  // Landmarks:
+  // A1 = (0, 0) Black source stone
+  // G1 = (0, 6) White relay stone 1 (on Row 1)
+  // G5 = (4, 6) White relay stone 2 (on Col G, strictly off A1's row, col & main diagonal!)
+  // C5 = (4, 2) Empty candidate move square (on Row 5, strictly off A1's row, col & main diagonal!)
+
+  window.setTime = function(t) {
+    var loopT = ((t % 9.6) + 9.6) % 9.6;
+    var stepIdx = Math.min(4, Math.floor(loopT / BEAT) + 1);
+    var localT = loopT - (stepIdx - 1) * BEAT;
+
+    for (var s = 1; s <= 4; s++) {
+      var card = document.getElementById("sc-" + s);
+      var prog = document.getElementById("pr-" + s);
+      if (s === stepIdx) {
+        card.classList.add("active");
+        prog.style.width = ((localT / BEAT) * 100).toFixed(1) + "%";
+      } else {
+        card.classList.remove("active");
+        prog.style.width = "0%";
+      }
+    }
+
+    var resetFade = 1.0 - smoothstep(9.22, 9.58, loopT);
+
+    var p1 = smoothstep(0.05, 0.95, loopT);
+    var p2 = smoothstep(2.45, 3.35, loopT);
+    var p3 = smoothstep(4.85, 5.75, loopT);
+    var p4 = smoothstep(7.25, 8.00, loopT);
+
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        var base = "#EFECE4";
+        var intensity = 0;
+        var warmPulse = 0;
+
+        // Step 1: exact rays from A1 (0,0) -> Row 0 (up to stone G1 at c=6), Col 0, Main Diagonal
+        if (!(r === 0 && c === 0) && ((r === 0 && c <= 6) || c === 0 || r === c)) {
+          var dist1 = Math.max(r, c) / 7.0;
+          var hit1 = smoothstep(dist1 - 0.10, dist1 + 0.06, p1);
+          intensity = Math.max(intensity, hit1 * (stepIdx === 1 ? 0.82 : 0.46));
+          if (stepIdx === 1 && p1 > 0.02 && p1 < 0.99) {
+            warmPulse = Math.max(warmPulse, Math.exp(-Math.pow((p1 - dist1) * 8.0, 2)) * 0.55);
+          }
+        }
+
+        // Step 2: bounce from G1 (0,6) straight down Column G up to stone G5 (r=4)
+        if (loopT >= 2.4 && c === 6 && r > 0 && r <= 4) {
+          var dist2 = r / 4.0;
+          var hit2 = smoothstep(dist2 - 0.14, dist2 + 0.08, p2);
+          intensity = Math.max(intensity, hit2 * (stepIdx === 2 ? 0.88 : 0.48));
+          if (stepIdx === 2 && p2 > 0.02 && p2 < 0.99) {
+            warmPulse = Math.max(warmPulse, Math.exp(-Math.pow((p2 - dist2) * 6.5, 2)) * 0.60);
+          }
+        }
+
+        // Step 3: bounce from G5 (4,6) across Row 5 to candidate C5 (c=2..5)
+        if (loopT >= 4.8) {
+          if (r === 4 && c >= 2 && c < 6) {
+            var dist3 = (6 - c) / 4.0;
+            var hit3 = smoothstep(dist3 - 0.14, dist3 + 0.10, p3);
+            intensity = Math.max(intensity, hit3 * (stepIdx === 3 ? 0.90 : 0.50));
+            if (stepIdx === 3 && p3 > 0.02 && p3 < 0.99) {
+              warmPulse = Math.max(warmPulse, Math.exp(-Math.pow((p3 - dist3) * 6.5, 2)) * 0.60);
+            }
+          } else if (p3 > 0.45) {
+            intensity = Math.max(intensity, smoothstep(0.45, 1.0, p3) * 0.18);
+          }
+        }
+
+        // Step 4: smooth damped field across all 64 squares
+        if (loopT >= 7.2) {
+          var cornerDist = Math.hypot(r, c) / Math.hypot(7, 7);
+          var settled = 0.88 * (1.0 - 0.68 * cornerDist);
+          intensity = intensity * (1.0 - p4) + settled * p4;
+        }
+
+        intensity *= resetFade;
+        warmPulse *= resetFade;
+
+        var colHex = mixHex(base, "#A8D0BF", intensity);
+        if (warmPulse > 0.02) {
+          colHex = mixHex("#DCE9E2", "#F0B8A4", warmPulse);
+        }
+        if (r === 0 && c === 0) {
+          colHex = mixHex(base, "#F2D2C6", resetFade);
+        }
+        cellRects[r][c].setAttribute("fill", colHex);
+      }
+    }
+
+    while (dynLayer.firstChild) dynLayer.removeChild(dynLayer.firstChild);
+
+    function drawProgressRay(r1, c1, r2, c2, prog, color, width, dashed, alpha) {
+      if (prog <= 0.02 || alpha <= 0.02) return;
+      var x1 = cx(c1), y1 = cy(r1);
+      var x2 = cx(c2), y2 = cy(r2);
+      var dx = x2 - x1, dy = y2 - y1;
+      var len = Math.hypot(dx, dy);
+      var ux = dx / len, uy = dy / len;
+      var startPad = 18;
+      var endPad = (r2 === 7 && (c2 === 0 || c2 === 7)) ? 2 : 18;
+      var sx = x1 + ux * startPad, sy = y1 + uy * startPad;
+      var ex = x1 + ux * (startPad + (len - startPad - endPad) * prog);
+      var ey = y1 + uy * (startPad + (len - startPad - endPad) * prog);
+
+      var lineAttrs = {
+        x1: sx.toFixed(1), y1: sy.toFixed(1),
+        x2: ex.toFixed(1), y2: ey.toFixed(1),
+        stroke: color, "stroke-width": String(width),
+        "stroke-linecap": "round",
+        opacity: alpha.toFixed(2)
+      };
+      if (dashed) lineAttrs["stroke-dasharray"] = "6,5";
+      dynLayer.appendChild(el("line", lineAttrs));
+
+      var ah = 6.5;
+      var px = -uy, py = ux;
+      var pts = [
+        (ex + ux * 2).toFixed(1) + "," + (ey + uy * 2).toFixed(1),
+        (ex - ux * ah + px * ah * 0.62).toFixed(1) + "," + (ey - uy * ah + py * ah * 0.62).toFixed(1),
+        (ex - ux * ah - px * ah * 0.62).toFixed(1) + "," + (ey - uy * ah - py * ah * 0.62).toFixed(1)
+      ].join(" ");
+      dynLayer.appendChild(el("polygon", {
+        points: pts, fill: color, opacity: alpha.toFixed(2)
+      }));
+
+      if (!dashed && prog > 0.04 && prog < 0.97) {
+        dynLayer.appendChild(el("circle", {
+          cx: ex.toFixed(1), cy: ey.toFixed(1), r: "5.5",
+          fill: "#D1481F", opacity: (alpha * 0.95).toFixed(2)
+        }));
+      }
+    }
+
+    // Fade rays out BEFORE win-% badges fade in at Step 4 so lines never cross badges!
+    var rayFadeStep4 = 1.0 - smoothstep(7.20, 7.55, loopT);
+    var trailAlpha = 0.55 * rayFadeStep4 * resetFade;
+    var activeAlpha = 0.96 * rayFadeStep4 * resetFade;
+
+    if (stepIdx === 1) {
+      drawProgressRay(0, 0, 0, 6, clamp(p1 * 7 / 6, 0, 1), "#D1481F", 3.0, false, activeAlpha);
+      drawProgressRay(0, 0, 7, 0, p1, "#D1481F", 3.0, false, activeAlpha);
+      drawProgressRay(0, 0, 7, 7, p1, "#D1481F", 3.0, false, activeAlpha);
+    } else if (stepIdx === 2) {
+      drawProgressRay(0, 0, 0, 6, 1.0, "#164D39", 2.2, true, trailAlpha);
+      drawProgressRay(0, 6, 4, 6, p2, "#D1481F", 3.2, false, activeAlpha);
+    } else if (stepIdx >= 3) {
+      drawProgressRay(0, 0, 0, 6, 1.0, "#164D39", 2.2, true, trailAlpha);
+      drawProgressRay(0, 6, 4, 6, 1.0, "#164D39", 2.2, true, trailAlpha);
+      drawProgressRay(4, 6, 4, 2, p3, "#D1481F", 3.2, false, activeAlpha);
+    }
+
+    function drawRipple(rr, cc, trigT) {
+      var dt = loopT - trigT;
+      if (dt > 0 && dt < 0.75) {
+        var u = dt / 0.75;
+        dynLayer.appendChild(el("circle", {
+          cx: cx(cc), cy: cy(rr),
+          r: (16 + u * 13).toFixed(1),
+          fill: "none", stroke: "#D1481F", "stroke-width": "2",
+          opacity: ((1 - u) * 0.85 * resetFade).toFixed(2)
+        }));
+      }
+    }
+    drawRipple(0, 6, 0.80);
+    drawRipple(4, 6, 3.30);
+    drawRipple(4, 2, 5.70);
+
+    function drawStone(rr, cc, isBlack, label, highlightBorder) {
+      dynLayer.appendChild(el("circle", {
+        cx: cx(cc), cy: cy(rr), r: "16",
+        fill: isBlack ? "#161513" : "#FAF7F1",
+        stroke: highlightBorder ? "#D1481F" : "#161513",
+        "stroke-width": highlightBorder ? "2.6" : "1.8"
+      }));
+      var txt = el("text", {
+        x: cx(cc), y: cy(rr) + 4.2,
+        "text-anchor": "middle",
+        "font-family": "Cascadia Mono, Consolas, monospace",
+        "font-size": "11", "font-weight": "600",
+        fill: isBlack ? "#FAF7F1" : "#161513"
+      });
+      txt.textContent = label;
+      dynLayer.appendChild(txt);
+    }
+
+    drawStone(0, 0, true, "A1", true);
+    drawStone(0, 6, false, "G1", stepIdx === 2);
+    drawStone(4, 6, false, "G5", stepIdx === 2 || stepIdx === 3);
+
+    // Empty candidate move C5 at (4, 2)
+    var c5Active = (stepIdx === 3 && p3 > 0.65) || (stepIdx === 4);
+    dynLayer.appendChild(el("rect", {
+      x: cx(2) - 16, y: cy(4) - 14, width: "32", height: "28", rx: "6",
+      fill: c5Active ? "#FAF7F1" : "rgba(250,247,241,0.82)",
+      stroke: c5Active ? "#D1481F" : "#7C7468",
+      "stroke-width": c5Active ? "2.2" : "1.5",
+      "stroke-dasharray": c5Active ? "none" : "4,3",
+      opacity: resetFade.toFixed(2)
+    }));
+    var c5Lbl = el("text", {
+      x: cx(2), y: cy(4) + 4,
+      "text-anchor": "middle",
+      "font-family": "Cascadia Mono, Consolas, monospace",
+      "font-size": "10.5", "font-weight": "600",
+      fill: (stepIdx === 4 && loopT >= 7.58) ? "#164D39" : "#36332E",
+      opacity: resetFade.toFixed(2)
+    });
+    c5Lbl.textContent = (stepIdx === 4 && loopT >= 7.58) ? "64%" : "C5";
+    dynLayer.appendChild(c5Lbl);
+
+    // Win-% badges appear AFTER rays have completely faded (7.55s+)
+    if (loopT >= 7.55) {
+      var winAlpha = smoothstep(7.55, 8.05, loopT) * resetFade;
+      var readouts = [
+        { r: 0, c: 1, v: "72%" },
+        { r: 2, c: 2, v: "67%" },
+        { r: 3, c: 3, v: "59%" },
+        { r: 7, c: 7, v: "51%" }
+      ];
+      readouts.forEach(function(item) {
+        dynLayer.appendChild(el("rect", {
+          x: cx(item.c) - 17, y: cy(item.r) - 11,
+          width: "34", height: "22", rx: "5",
+          fill: "#FAF7F1", stroke: "#164D39", "stroke-width": "1.4",
+          opacity: winAlpha.toFixed(2)
+        }));
+        var vt = el("text", {
+          x: cx(item.c), y: cy(item.r) + 4,
+          "text-anchor": "middle",
+          "font-family": "Cascadia Mono, Consolas, monospace",
+          "font-size": "10.5", "font-weight": "600",
+          fill: "#164D39",
+          opacity: winAlpha.toFixed(2)
+        });
+        vt.textContent = item.v;
+        dynLayer.appendChild(vt);
+      });
+    }
+  };
+
+  var q = new URLSearchParams(window.location.search);
+  var initT = q.has("t") ? parseFloat(q.get("t")) : 0.6;
+  window.setTime(initT);
+})();
+</script>
+</body>
+</html>
